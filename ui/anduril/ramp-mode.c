@@ -127,14 +127,18 @@ uint8_t steady_state(Event event, uint16_t arg) {
         set_state(off_state, 0);
         return EVENT_HANDLED;
     }
-    // 2 clicks: go to/from highest level
+    // 2 clicks: go to configured target, or to/from highest level
     else if (event == EV_2clicks) {
+        #ifdef RAMP_2C_TARGET_LEVEL
+        set_level_and_therm_target(nearest_level(RAMP_2C_TARGET_LEVEL));
+        #else
         if (actual_level < turbo_level) {
             set_level_and_therm_target(turbo_level);
         }
         else {
             set_level_and_therm_target(memorized_level);
         }
+        #endif
         #ifdef USE_SUNSET_TIMER
         reset_sunset_timer();
         #endif
@@ -759,4 +763,3 @@ void reset_sunset_timer() {
     }
 }
 #endif
-

@@ -14,6 +14,7 @@ venv/
 *.cpp
 *.elf
 *.hex
+!custom/d3aa-astronomy/firmware/*.hex
 *.html
 *.o
 *.old

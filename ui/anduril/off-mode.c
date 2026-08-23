@@ -200,9 +200,13 @@ uint8_t off_state(Event event, uint16_t arg) {
         return EVENT_HANDLED;
     }
 
-    // 2 clicks: highest mode (ceiling)
+    // 2 clicks: configured target, or highest mode (ceiling)
     else if (event == EV_2clicks) {
+        #ifdef RAMP_2C_TARGET_LEVEL
+        set_state(steady_state, RAMP_2C_TARGET_LEVEL);
+        #else
         set_state(steady_state, MAX_LEVEL);
+        #endif
         return EVENT_HANDLED;
     }
 
@@ -384,4 +388,3 @@ void off_state_set_level(uint8_t level) {
     #endif
     set_level(level);
 }
-

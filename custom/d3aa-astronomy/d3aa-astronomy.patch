@@ -1,0 +1,67 @@
+diff --git a/ui/anduril/off-mode.c b/ui/anduril/off-mode.c
+--- a/ui/anduril/off-mode.c
++++ b/ui/anduril/off-mode.c
+@@ -200,9 +200,13 @@ uint8_t off_state(Event event, uint16_t arg) {
+         return EVENT_HANDLED;
+     }
+ 
+-    // 2 clicks: highest mode (ceiling)
++    // 2 clicks: configured target, or highest mode (ceiling)
+     else if (event == EV_2clicks) {
++        #ifdef RAMP_2C_TARGET_LEVEL
++        set_state(steady_state, RAMP_2C_TARGET_LEVEL);
++        #else
+         set_state(steady_state, MAX_LEVEL);
++        #endif
+         return EVENT_HANDLED;
+     }
+ 
+diff --git a/ui/anduril/ramp-mode.c b/ui/anduril/ramp-mode.c
+--- a/ui/anduril/ramp-mode.c
++++ b/ui/anduril/ramp-mode.c
+@@ -127,14 +127,18 @@ uint8_t steady_state(Event event, uint16_t arg) {
+         set_state(off_state, 0);
+         return EVENT_HANDLED;
+     }
+-    // 2 clicks: go to/from highest level
++    // 2 clicks: go to configured target, or to/from highest level
+     else if (event == EV_2clicks) {
++        #ifdef RAMP_2C_TARGET_LEVEL
++        set_level_and_therm_target(nearest_level(RAMP_2C_TARGET_LEVEL));
++        #else
+         if (actual_level < turbo_level) {
+             set_level_and_therm_target(turbo_level);
+         }
+         else {
+             set_level_and_therm_target(memorized_level);
+         }
++        #endif
+         #ifdef USE_SUNSET_TIMER
+         reset_sunset_timer();
+         #endif
+diff --git a/hw/hank/emisar-d3aa-astronomy/anduril.h b/hw/hank/emisar-d3aa-astronomy/anduril.h
+new file mode 100644
+--- /dev/null
++++ b/hw/hank/emisar-d3aa-astronomy/anduril.h
+@@ -0,0 +1,9 @@
++// Emisar D3AA astronomy config options for Anduril
++// SPDX-License-Identifier: GPL-3.0-or-later
++#pragma once
++
++// Make completed double-click actions select the active ramp's floor.
++#define RAMP_2C_TARGET_LEVEL  1
++
++// This astronomy target uses the stock D3AA driver and firmware config.
++#include "hank/emisar-d3aa/anduril.h"
+diff --git a/hw/hank/emisar-d3aa-astronomy/arch b/hw/hank/emisar-d3aa-astronomy/arch
+new file mode 100644
+--- /dev/null
++++ b/hw/hank/emisar-d3aa-astronomy/arch
+@@ -0,0 +1 @@
++avr32dd20
+diff --git a/hw/hank/emisar-d3aa-astronomy/model b/hw/hank/emisar-d3aa-astronomy/model
+new file mode 100644
+--- /dev/null
++++ b/hw/hank/emisar-d3aa-astronomy/model
+@@ -0,0 +1 @@
++0161
